@@ -10,6 +10,12 @@ from .evaluate import (
 )
 from .generator import TimeSeriesGenerator
 from .model import AnomalyDetector, TransformerAutoencoder
+from .multivariate import (
+    MultiAnomalyDetector,
+    MultiTimeSeriesGenerator,
+    MultiTransformerAutoencoder,
+    train_multi_autoencoder,
+)
 from .train import make_windows, train_autoencoder
 
 __all__ = [
@@ -17,6 +23,10 @@ __all__ = [
     "TransformerEncoder",
     "TransformerAutoencoder",
     "AnomalyDetector",
+    "MultiTimeSeriesGenerator",
+    "MultiTransformerAutoencoder",
+    "MultiAnomalyDetector",
+    "train_multi_autoencoder",
     "train_autoencoder",
     "make_windows",
     "moving_zscore",
@@ -26,4 +36,4 @@ __all__ = [
     "roc_auc",
 ]
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

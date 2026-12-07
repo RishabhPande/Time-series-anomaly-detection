@@ -114,9 +114,49 @@ episodes, threshold at the 99th percentile of clean-train scores):
 
 *Same run as the table. Red bands are the planted episodes. The flat stretch near 1080 is a collective anomaly: no single value is extreme, so the z-score baseline never crosses its threshold there, while the reconstruction score rises. Both detectors miss some episodes; the figure shows the run as it is. Regenerate with `python examples/plot_results.py` (needs matplotlib). Data is synthetic.*
 
+## Multivariate series
+
+```bash
+python examples/multivariate.py
+```
+
+Some failures are invisible channel by channel: every sensor keeps
+plausible values, but the channels stop agreeing with each other.
+`ts_anomaly/multivariate.py` covers that case. The generator builds
+channels that share one seasonal driver (per-channel loadings and
+phase offsets) and plants a fourth episode type on top of point,
+level, and collective: a *coupling* break, where one channel's shared
+component is phase-flipped for a segment. The flipped channel keeps a
+normal range and a normal-looking daily cycle; it just no longer
+tracks the driver the other channels still follow.
+
+The model runs a separate Transformer encoder per channel, then mixes
+the channels with cross-channel attention at every timestep (the
+tokens are the channel vectors at that timestep), and reconstructs
+every channel from the mixed representation. The score is the mean
+squared reconstruction error across channels. `channel_scores` on the
+detector gives the per-channel breakdown, which is what tells you
+which channel decoupled.
+
+Seeded run of `python examples/multivariate.py` (3 channels, 1500
+points, 10 planted episodes, threshold at the 99th percentile of
+clean-train scores; the run takes about 4 minutes in pure Python):
+
+| Detector | Precision | Recall | F1 | Point-adjusted F1 | AUC |
+|---|---|---|---|---|---|
+| Multi Transformer | 0.728 | 0.773 | 0.750 | 0.874 | 0.893 |
+| Z-score baseline | 0.214 | 0.008 | 0.015 | 0.161 | 0.485 |
+
+The baseline here judges each channel on its own and averages the
+z-scores, which dilutes even the anomalies a single channel does show
+and has nothing to say about channels disagreeing, so treat it as a
+floor, not a strong joint baseline. Its recall of 0.008 is the honest
+headline: per-channel statistics miss nearly everything in this
+benchmark, coupling breaks most of all.
+
 ## Roadmap
 
-- [ ] Multivariate series (per-channel encoders with cross-channel attention)
+- [x] Multivariate series (per-channel encoders with cross-channel attention)
 - [ ] Informer-style sparse attention for long windows
 - [ ] Streaming inference: incremental scoring without re-encoding the full window
 - [ ] Learned threshold calibration instead of a fixed quantile
@@ -131,7 +171,12 @@ Covers: attention weights sum to 1, positional encodings differ per
 position, gradient flow through the encoder, normal windows reconstruct
 better than anomalous ones after training, point-adjust logic on
 crafted labels, generator episode labels matching a fixed seed, the
-z-score spike response, and ROC-AUC edge cases.
+z-score spike response, and ROC-AUC edge cases. The multivariate tests
+add: coupled-generator shapes and determinism, cross-channel
+correlation collapsing inside a coupling episode, cross-channel
+attention weights summing to 1, gradient flow into every channel and
+the cross-channel layer, and a trained multivariate model flagging
+coupling windows over clean ones.
 
 > **Disclaimer:** every series in this repo is synthetic. The generator
 > produces seasonality, trend, and noise from a seeded RNG, and all
