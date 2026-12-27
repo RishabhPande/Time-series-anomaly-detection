@@ -1,6 +1,6 @@
 # Time-series-anomaly-detection
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RishabhPande/Time-series-anomaly-detection/blob/main/examples/quickstart.py)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RishabhPande/Time-series-anomaly-detection/blob/main/examples/quickstart.ipynb)
 [![Tests](https://github.com/RishabhPande/Time-series-anomaly-detection/actions/workflows/tests.yml/badge.svg)](https://github.com/RishabhPande/Time-series-anomaly-detection/actions/workflows/tests.yml)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/RishabhPande/Time-series-anomaly-detection)
 
