@@ -609,6 +609,10 @@ class MultiAnomalyDetector:
     ) -> list[list[float]]:
         n = len(channels[0])
         w = self.window
+        if n < w:
+            raise ValueError(f"channels have {n} points, fewer than the window of {w}")
+        if not all(math.isfinite(x) for ch in channels for x in ch):
+            raise ValueError("channels contain NaN or infinite values")
         acc = [[0.0] * n for _ in range(self.n_channels)]
         cnt = [0] * n
         for start in range(0, n - w + 1):
