@@ -10,6 +10,8 @@ miss it.
 
 from __future__ import annotations
 
+import math
+
 from .attention import TransformerEncoder
 
 
@@ -66,6 +68,12 @@ class AnomalyDetector:
         self.window = autoencoder.window
 
     def score(self, series: list[float], smooth: int = 0) -> list[float]:
+        if len(series) < self.window:
+            raise ValueError(
+                f"series has {len(series)} points, fewer than the window of {self.window}"
+            )
+        if not all(math.isfinite(x) for x in series):
+            raise ValueError("series contains NaN or infinite values")
         n = len(series)
         w = self.window
         acc = [0.0] * n
