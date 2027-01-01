@@ -607,7 +607,17 @@ class MultiAnomalyDetector:
     def channel_scores(
         self, channels: list[list[float]], smooth: int = 0
     ) -> list[list[float]]:
+        # Only the first channel sets the length, so a longer one would be cut
+        # off without a word and its last points never scored.
+        if len(channels) != self.n_channels:
+            raise ValueError(
+                f"got {len(channels)} channels, the model expects {self.n_channels}"
+            )
         n = len(channels[0])
+        if any(len(ch) != n for ch in channels):
+            raise ValueError(
+                f"channels differ in length: {[len(ch) for ch in channels]}"
+            )
         w = self.window
         if n < w:
             raise ValueError(f"channels have {n} points, fewer than the window of {w}")
