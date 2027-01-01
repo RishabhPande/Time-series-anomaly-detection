@@ -41,3 +41,15 @@ def test_multivariate_detector_rejects_the_same_input():
     bad[0] = float("nan")
     with pytest.raises(ValueError, match="NaN or infinite"):
         detector.score([_series(W), bad])
+
+
+@pytest.mark.parametrize("lengths, message", [
+    ([W, W * 2], "differ in length"),
+    ([W * 2, W], "differ in length"),
+    ([W], "expects 2"),
+    ([W, W, W], "expects 2"),
+])
+def test_multivariate_detector_rejects_mismatched_channels(lengths, message):
+    detector = MultiAnomalyDetector(MultiTransformerAutoencoder(2, W))
+    with pytest.raises(ValueError, match=message):
+        detector.score([_series(n) for n in lengths])
